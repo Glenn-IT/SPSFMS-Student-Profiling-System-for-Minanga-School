@@ -81,7 +81,10 @@ $recent = $recentStmt->fetchAll();
     <div class="row g-3 mb-4">
       <div class="col-lg-4">
         <div class="card h-100">
-          <div class="card-header"><i class="fas fa-chart-pie me-2" style="color:var(--primary);"></i>Enrollment Distribution</div>
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-chart-pie me-2" style="color:var(--primary);"></i>Enrollment Distribution</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold" style="font-size:.78rem;"><i class="fas fa-users me-1"></i>Total: <?= $elem + $jhs + $shs ?></span>
+          </div>
           <div class="card-body d-flex align-items-center justify-content-center">
             <canvas id="enrollmentChart" style="max-height:220px;"></canvas>
           </div>
@@ -89,7 +92,10 @@ $recent = $recentStmt->fetchAll();
       </div>
       <div class="col-lg-4">
         <div class="card h-100">
-          <div class="card-header"><i class="fas fa-venus-mars me-2" style="color:var(--primary);"></i>Gender Distribution</div>
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-venus-mars me-2" style="color:var(--primary);"></i>Gender Distribution</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold" style="font-size:.78rem;"><i class="fas fa-venus-mars me-1"></i>Total: <?= $male + $female ?></span>
+          </div>
           <div class="card-body d-flex align-items-center justify-content-center">
             <canvas id="genderChart" style="max-height:220px;"></canvas>
           </div>
@@ -97,7 +103,10 @@ $recent = $recentStmt->fetchAll();
       </div>
       <div class="col-lg-4">
         <div class="card h-100">
-          <div class="card-header"><i class="fas fa-bar-chart me-2" style="color:var(--primary);"></i>Students Per Grade Level</div>
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-bar-chart me-2" style="color:var(--primary);"></i>Students Per Grade Level</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold" style="font-size:.78rem;"><i class="fas fa-layer-group me-1"></i>Total: <?= $total ?></span>
+          </div>
           <div class="card-body"><canvas id="gradeChart" style="max-height:220px;"></canvas></div>
         </div>
       </div>
@@ -152,22 +161,84 @@ const ELEM=<?= $elem ?>, JHS=<?= $jhs ?>, SHS=<?= $shs ?>, MALE=<?= $male ?>, FE
 const GRADE_LABELS = <?= json_encode(array_map(fn($g)=>str_replace(['Kindergarten','Grade '], ['Kinder','Gr.'], $g), GRADE_LEVELS)) ?>;
 const GRADE_COUNTS = <?= json_encode($gradeCounts) ?>;
 
+const doughnutCenterText = {
+  id: 'doughnutCenterText',
+  afterDraw(chart) {
+    if (chart.config.type !== 'doughnut') return;
+    const { ctx, chartArea: { top, bottom, left, right } } = chart;
+    const total = chart.data.datasets[0].data.reduce((a, b) => a + (Number(b) || 0), 0);
+    ctx.save();
+    const centerX = (left + right) / 2;
+    const centerY = (top + bottom) / 2;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 10px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('TOTAL', centerX, centerY - 10);
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(total, centerX, centerY + 10);
+    ctx.restore();
+  }
+};
+
+const barDataLabels = {
+  id: 'barDataLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx, data } = chart;
+    ctx.save();
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillStyle = '#1e293b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    chart.getDatasetMeta(0).data.forEach((bar, index) => {
+      const val = data.datasets[0].data[index];
+      if (val !== undefined && val !== null) {
+        ctx.fillText(val, bar.x, bar.y - 3);
+      }
+    });
+    ctx.restore();
+  }
+};
+
 new Chart(document.getElementById('enrollmentChart'), {
   type:'doughnut',
-  data:{ labels:['Elementary','Junior High','Senior High'], datasets:[{ data:[ELEM,JHS,SHS], backgroundColor:['#34a853','#1a73e8','#ea4335'], borderWidth:0 }] },
-  options:{ plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 } } } }, cutout:'65%' }
+  data:{
+    labels: [`Elementary: ${ELEM}`, `Junior High: ${JHS}`, `Senior High: ${SHS}`],
+    datasets:[{ data:[ELEM,JHS,SHS], backgroundColor:['#34a853','#1a73e8','#ea4335'], borderWidth:0 }]
+  },
+  options:{
+    plugins:{
+      legend:{ position:'bottom', labels:{ font:{ size:11 } } },
+      tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}` } }
+    },
+    cutout:'65%'
+  },
+  plugins: [doughnutCenterText]
 });
 
 new Chart(document.getElementById('genderChart'), {
   type:'doughnut',
-  data:{ labels:['Male','Female'], datasets:[{ data:[MALE,FEMALE], backgroundColor:['#1a73e8','#ea4335'], borderWidth:0 }] },
-  options:{ plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 } } } }, cutout:'65%' }
+  data:{ labels:[`Male: ${MALE}`, `Female: ${FEMALE}`], datasets:[{ data:[MALE,FEMALE], backgroundColor:['#1a73e8','#ea4335'], borderWidth:0 }] },
+  options:{
+    plugins:{
+      legend:{ position:'bottom', labels:{ font:{ size:11 } } },
+      tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}` } }
+    },
+    cutout:'65%'
+  },
+  plugins: [doughnutCenterText]
 });
 
 new Chart(document.getElementById('gradeChart'), {
   type:'bar',
   data:{ labels:GRADE_LABELS, datasets:[{ label:'Students', data:GRADE_COUNTS, backgroundColor:'#1a73e8', borderRadius:4 }] },
-  options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  options:{
+    layout:{ padding:{ top:16 } },
+    plugins:{ legend:{ display:false } },
+    scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ precision:0 }, grace:'10%' } }
+  },
+  plugins: [barDataLabels]
 });
 
 const recentStudentsSearch = document.getElementById('recentStudentsSearch');

@@ -178,7 +178,7 @@ $preselectedStudentId = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 
         <div id="subj-kinder-legend" class="alert alert-info py-2 px-3 mb-3 d-none" style="font-size:.84rem;">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-              <strong><i class="fas fa-shapes me-1"></i>Kindergarten (K-3) Grading Standards:</strong>
+              <strong><i class="fas fa-shapes me-1"></i>K–3 (Kindergarten &amp; Grades 1–3) Grading Standards:</strong>
               <span class="badge bg-success ms-1">A (90-100) Advancing</span>
               <span class="badge bg-primary ms-1">B (80-89) Benchmarking</span>
               <span class="badge bg-info text-dark ms-1">C (75-79) Connecting</span>
@@ -324,7 +324,7 @@ $preselectedStudentId = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div>
                   <span class="text-muted small"><i class="fas fa-id-card me-1"></i>Learner Academic Record</span>
-                  <span id="kinder-badge" class="badge bg-info text-dark ms-2 d-none"><i class="fas fa-shapes me-1"></i>Kindergarten / K-3 Grade Sheet</span>
+                  <span id="kinder-badge" class="badge bg-info text-dark ms-2 d-none"><i class="fas fa-shapes me-1"></i>K-3 Letter Grade Sheet</span>
                 </div>
                 <a id="btn-print-sf9" href="#" target="_blank" class="btn btn-sm btn-outline-success fw-bold">
                   <i class="fas fa-print me-1"></i>Print SF9 Report Card
@@ -334,7 +334,7 @@ $preselectedStudentId = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 
               <div id="kinder-legend-box" class="alert alert-info py-2 px-3 mb-3 d-none" style="font-size:.82rem;">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                   <div>
-                    <strong><i class="fas fa-info-circle me-1"></i>Kindergarten (K-3) Performance Standards:</strong>
+                    <strong><i class="fas fa-info-circle me-1"></i>K–3 (Kindergarten &amp; Grades 1–3) Performance Standards:</strong>
                     <span class="ms-1 badge bg-success">A (90-100) Advancing</span>
                     <span class="ms-1 badge bg-primary">B (80-89) Benchmarking</span>
                     <span class="ms-1 badge bg-info text-dark">C (75-79) Connecting</span>
@@ -433,6 +433,12 @@ function getKinderScore(val) {
   return null;
 }
 
+function isK3Grade(grade) {
+  if (!grade) return false;
+  const g = String(grade).toLowerCase().trim();
+  return g.includes('kinder') || ['grade 1', 'grade 2', 'grade 3', 'gr. 1', 'gr. 2', 'gr. 3', '1', '2', '3'].includes(g);
+}
+
 // State for Subject-Based Roster Grading
 let currentSubject = '';
 let currentSubjectRoster = [];
@@ -510,7 +516,7 @@ function onSubjectClassChange() {
 
   const kinderLegend = document.getElementById('subj-kinder-legend');
   if (kinderLegend) {
-    if (/kinder/i.test(grade_level)) {
+    if (isK3Grade(grade_level)) {
       kinderLegend.classList.remove('d-none');
     } else {
       kinderLegend.classList.add('d-none');
@@ -574,7 +580,7 @@ function renderRosterInput(val, col, isKinder) {
 
 function renderSubjectRosterTable(students) {
   const { grade_level } = getActiveSubjectClass();
-  const isKinder = /kinder/i.test(grade_level);
+  const isKinder = isK3Grade(grade_level);
 
   const tbody = document.getElementById('subject-grades-tbody');
   const countBadge = document.getElementById('roster-count-badge');
@@ -638,7 +644,7 @@ function renderSubjectRosterTable(students) {
 function recomputeSubjectRow(input) {
   input.classList.add('is-modified');
   const { grade_level } = getActiveSubjectClass();
-  const isKinder = /kinder/i.test(grade_level);
+  const isKinder = isK3Grade(grade_level);
 
   const row = input.closest('tr');
   const t1Input = row.querySelector('.subj-term-input[data-col="t1"]');
@@ -697,7 +703,7 @@ function recomputeSubjectRow(input) {
 
 function recalculateSubjectSummary() {
   const { grade_level } = getActiveSubjectClass();
-  const isKinder = /kinder/i.test(grade_level);
+  const isKinder = isK3Grade(grade_level);
 
   const rows = document.querySelectorAll('#subject-grades-tbody tr.roster-row');
   let t1Sum = 0, t1Count = 0;
@@ -947,12 +953,12 @@ async function loadGrades() {
     document.getElementById('sf10-sy').textContent = sy;
 
     const sf9Btn = document.getElementById('btn-print-sf9');
-    const isKinder = /kinder/i.test(data.student.grade_level);
+    const isKinder = isK3Grade(data.student.grade_level);
     const docTitle = document.getElementById('sf10-doc-title');
     const kinderBadge = document.getElementById('kinder-badge');
     const kinderLegend = document.getElementById('kinder-legend-box');
     if (isKinder) {
-      if (docTitle) docTitle.innerHTML = 'K-3 REPORT CARD GRADE SHEET &bull; KINDERGARTEN LEARNER PROGRESS RECORD';
+      if (docTitle) docTitle.innerHTML = 'K-3 REPORT CARD GRADE SHEET &bull; LEARNER PROGRESS RECORD';
       if (kinderBadge) kinderBadge.classList.remove('d-none');
       if (kinderLegend) kinderLegend.classList.remove('d-none');
       if (sf9Btn) {
@@ -1050,7 +1056,7 @@ async function loadGrades() {
 
 function recomputeRow(input) {
   const row = input.closest('tr');
-  const isKinder = currentStudent ? /kinder/i.test(currentStudent.grade_level) : false;
+  const isKinder = currentStudent ? isK3Grade(currentStudent.grade_level) : false;
   const inputs = row.querySelectorAll('.term-input');
 
   if (isKinder) {
@@ -1092,7 +1098,7 @@ function recomputeRow(input) {
 }
 
 function updateGeneralAverage() {
-  const isKinder = currentStudent ? /kinder/i.test(currentStudent.grade_level) : false;
+  const isKinder = currentStudent ? isK3Grade(currentStudent.grade_level) : false;
   const finalCells = Array.from(document.querySelectorAll('#grades-tbody .final-cell'));
 
   if (isKinder) {

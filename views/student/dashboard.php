@@ -276,10 +276,10 @@ include __DIR__ . '/../../includes/student-navbar.php';
                 <tfoot>
                   <tr style="background:#f8fafc; font-weight:700;">
                     <td colspan="4" class="text-end text-uppercase" style="font-size:.8rem; letter-spacing:.5px; color:#475569;">General Average</td>
-                    <td class="text-center text-primary" style="font-size:1.05rem;"><?= number_format($avg, 2) ?></td>
+                    <td class="text-center text-primary" style="font-size:1.05rem;"><?= $isKinder ? htmlspecialchars($avg) : number_format((float)$avg, 2) ?></td>
                     <td class="text-center">
-                      <span class="remarks-badge <?= $avg >= 75 ? 'passed' : 'failed' ?>">
-                        <?= $avg >= 75 ? 'Passed' : 'Failed' ?>
+                      <span class="remarks-badge <?= ($isKinder ? in_array($avg, ['A','B','C'], true) : ((float)$avg >= 75)) ? 'passed' : 'failed' ?>">
+                        <?= ($isKinder ? in_array($avg, ['A','B','C'], true) : ((float)$avg >= 75)) ? 'Passed' : 'Failed' ?>
                       </span>
                     </td>
                   </tr>

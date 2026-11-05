@@ -147,7 +147,12 @@ function getSubjectsForGrade(string $gradeLevel, ?PDO $pdo = null): array {
 }
 
 function isKindergartenGrade(string $gradeLevel): bool {
-    return (stripos($gradeLevel, 'kinder') !== false);
+    $gl = strtolower(trim($gradeLevel));
+    return (str_contains($gl, 'kinder') || in_array($gl, ['grade 1', 'grade 2', 'grade 3', 'gr. 1', 'gr. 2', 'gr. 3', '1', '2', '3'], true));
+}
+
+function isK3GradeLevel(string $gradeLevel): bool {
+    return isKindergartenGrade($gradeLevel);
 }
 
 function getKinderLetterScore(string $letter): ?float {

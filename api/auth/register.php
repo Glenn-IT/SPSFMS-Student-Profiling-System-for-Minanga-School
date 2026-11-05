@@ -132,9 +132,9 @@ if ($role === 'teacher') {
     $advisorySubject = $advisoryClasses[0]['section'];
 } else {
     $lrn = trim($data['lrn'] ?? '');
-    if (!$lrn) {
+    if (!$lrn || !ctype_digit((string)$lrn) || strlen((string)$lrn) !== 12) {
         http_response_code(400);
-        echo json_encode(['ok' => false, 'message' => 'Please enter your LRN.']);
+        echo json_encode(['ok' => false, 'message' => 'LRN must be a 12-digit number (no letters allowed).']);
         exit;
     }
 

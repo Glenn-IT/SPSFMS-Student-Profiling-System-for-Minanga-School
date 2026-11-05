@@ -640,7 +640,10 @@ async function submitCreateAccount() {
   if (password.length < 6) return showCaError('Password must be at least 6 characters.');
   if (password !== confirm) return showCaError('Passwords do not match.');
   if (role === 'teacher' && (!name || !position)) return showCaError('Full name and position are required for teachers.');
-  if (role === 'student' && !lrn) return showCaError('Please select a student or enter an LRN.');
+  if (role === 'student') {
+    if (!lrn) return showCaError('Please select a student or enter an LRN.');
+    if (!/^\d{12}$/.test(lrn)) return showCaError('Student LRN must be exactly 12 numeric digits (no letters allowed).');
+  }
 
   const btn = document.getElementById('ca-submit-btn');
   btn.disabled = true;

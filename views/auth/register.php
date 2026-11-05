@@ -113,7 +113,7 @@ $cfg = [
         <label class="form-label">LRN (Learner Reference Number)</label>
         <div class="input-group">
           <span class="input-group-text bg-white"><i class="fas fa-id-card" style="color:var(--gray-400);font-size:.85rem;"></i></span>
-          <input type="text" id="lrn" class="form-control" placeholder="12-digit LRN" required>
+          <input type="text" id="lrn" class="form-control" placeholder="12-digit numeric LRN" maxlength="12" pattern="\d{12}" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" required>
         </div>
         <div class="form-text" style="font-size:.75rem;">Must match a student record already on file with the Admin.</div>
       </div>
@@ -476,6 +476,9 @@ $cfg = [
       payload.advisory_classes = advisory_classes;
     } else {
       payload.lrn = document.getElementById('lrn').value.trim();
+      if (!/^\d{12}$/.test(payload.lrn)) {
+        return showError('Student LRN must be exactly 12 numeric digits (no letters allowed).');
+      }
     }
 
     document.getElementById('error-box').style.display = 'none';

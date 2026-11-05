@@ -27,6 +27,7 @@ function renderSf9ReportCard(data, options = {}) {
   const rawGradeLevel = student.grade_level || 'Grade 12';
   const isKinder = /kinder/i.test(rawGradeLevel);
   const gradeNum = isKinder ? 0 : (parseInt(rawGradeLevel.replace(/\D/g, '')) || 12);
+  const isK3 = isKinder || (gradeNum >= 1 && gradeNum <= 3);
   const isElementary = !isKinder && gradeNum <= 6;
   const isJhs = !isKinder && gradeNum >= 7 && gradeNum <= 10;
   const isShs = !isKinder && gradeNum >= 11;
@@ -87,7 +88,7 @@ function renderSf9ReportCard(data, options = {}) {
     const s = String(val).trim().toUpperCase();
     if (['A','B','C','D','E'].includes(s)) return s;
     if (!isNaN(Number(val))) {
-      if (isKinder) {
+      if (isK3) {
         return scoreToKinder(Number(val));
       }
       return Math.round(Number(val));
@@ -199,7 +200,7 @@ function renderSf9ReportCard(data, options = {}) {
       let remark = '—';
       let remarkColor = '#000000';
 
-      if (isKinder) {
+      if (isK3) {
         const kTerms = [t1, t2, t3].filter(v => ['A','B','C','D','E'].includes(v));
         if (kTerms.length === 3 || (selectedPeriod === 0 && kTerms.length > 0)) {
           const avgScore = kTerms.reduce((a, b) => a + (kinderScores[b] || 75), 0) / kTerms.length;
@@ -272,7 +273,7 @@ function renderSf9ReportCard(data, options = {}) {
   let finalGenRemark = '—';
   if (allFinals.length > 0) {
     const avgScore = allFinals.reduce((a, b) => a + b, 0) / allFinals.length;
-    if (isKinder) {
+    if (isK3) {
       finalGenAvg = scoreToKinder(avgScore);
       finalGenRemark = ['A','B','C'].includes(finalGenAvg) ? 'Passed' : 'Failed';
     } else {
@@ -281,7 +282,7 @@ function renderSf9ReportCard(data, options = {}) {
     }
   } else if (data.general_average) {
     const gaStr = String(data.general_average).trim().toUpperCase();
-    if (isKinder && ['A','B','C','D','E'].includes(gaStr)) {
+    if (isK3 && ['A','B','C','D','E'].includes(gaStr)) {
       finalGenAvg = gaStr;
       finalGenRemark = ['A','B','C'].includes(finalGenAvg) ? 'Passed' : 'Failed';
     } else {
@@ -335,7 +336,7 @@ function renderSf9ReportCard(data, options = {}) {
 
           <!-- Report Title -->
           <div class="sf9-title-block">
-            <div class="main-title">${isKinder ? "KINDERGARTEN PROGRESS REPORT (SF9-K / K-3)" : "LEARNER’S PERFORMANCE REPORT"}</div>
+            <div class="main-title">${isKinder ? "KINDERGARTEN PROGRESS REPORT (SF9-K)" : (isK3 ? "LEARNER’S PROGRESS REPORT (K-3)" : "LEARNER’S PERFORMANCE REPORT")}</div>
             <div class="sy-title">School Year <span contenteditable="false" class="editable-field" id="sf9SyText">${escapeHtml(sy)}</span></div>
           </div>
 
@@ -402,7 +403,7 @@ function renderSf9ReportCard(data, options = {}) {
             </tbody>
           </table>
 
-          ${isKinder ? `
+          ${isK3 ? `
           <!-- Kindergarten (K-3) Performance Descriptors Table -->
           <div class="sf9-descriptors-block">
             <div class="sf9-descriptors-title">REPORT ON LEARNING PROGRESS AND ACHIEVEMENT (K-3)</div>
